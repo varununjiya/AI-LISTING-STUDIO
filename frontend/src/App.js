@@ -1,5 +1,5 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -16,7 +16,6 @@ import ProductDetails from "@/pages/ProductDetails";
 import BulkUpload from "@/pages/BulkUpload";
 import Exports from "@/pages/Exports";
 import Settings from "@/pages/Settings";
-import ImportProducts from "@/pages/ImportProducts";
 
 function AppRouter() {
   const location = useLocation();
@@ -43,7 +42,7 @@ function AppRouter() {
         <Route path="/products/new" element={<AddProduct />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/products/:id/edit" element={<AddProduct />} />
-        <Route path="/import-products" element={<ImportProducts />} />
+        <Route path="/import-products" element={<Navigate to="/products" replace />} />
         <Route path="/bulk-upload" element={<BulkUpload />} />
         <Route path="/exports" element={<Exports />} />
         <Route path="/settings" element={<Settings />} />

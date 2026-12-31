@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Package, FileText, ImageIcon, Download, Plus, Search, ArrowUpRight,
-  Gauge, Activity, Sparkles, Boxes, TrendingUp, Puzzle,
+  Gauge, Activity, Sparkles, Boxes, TrendingUp, Puzzle, Crown, KeyRound, Copy,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -54,6 +54,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
+  const [subData, setSubData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -61,9 +62,8 @@ export default function Dashboard() {
 
   const load = useCallback(async () => {
     setLoading(true);
-
     try {
-      const [s, p] = await Promise.all([
+      const [s, p, sub] = await Promise.all([
         api.get("/stats"),
         api.get("/products", {
           params: {
@@ -71,10 +71,12 @@ export default function Dashboard() {
             status: statusFilter,
           },
         }),
+        api.get("/subscriptions/my-subscription").catch(() => ({ data: null })),
       ]);
 
       setStats(s.data);
       setProducts(p.data);
+      setSubData(sub.data);
     } catch {
       toast.error("Failed to load dashboard");
     } finally {
@@ -86,6 +88,14 @@ export default function Dashboard() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
+
+  const isPro = Boolean(subData?.extension_access || subData?.is_unlimited);
+
+  const copyLicense = () => {
+    if (!subData?.license_key) return;
+    navigator.clipboard?.writeText(subData.license_key);
+    toast.success("Extension license key copied");
+  };
 
   const catData = Object.entries(stats?.by_category || {})
     .map(([name, value]) => ({ name: name.length > 10 ? name.slice(0, 10) + "…" : name, value }))
@@ -107,18 +117,74 @@ export default function Dashboard() {
           <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight">Dashboard</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Button
-            onClick={() => navigate("/import-products")}
-            variant="outline"
-            className="rounded-full border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200"
-          >
-            <Download className="mr-1.5 h-4 w-4 text-indigo-400" /> Import Products
-          </Button>
+          {!isPro && (
+            <Button
+              onClick={() => navigate("/settings#billing")}
+              variant="outline"
+              className="rounded-full border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 font-semibold"
+            >
+              <Crown className="mr-1.5 h-4 w-4 text-amber-300" /> Upgrade to Pro
+            </Button>
+          )}
           <Button onClick={() => navigate("/products/new")} className="rounded-full font-semibold" data-testid="add-product-btn">
             <Plus className="mr-1 h-4 w-4" /> Add Product
           </Button>
         </div>
       </div>
+
+      {/* Monetization & License Strip */}
+      {subData && (
+        <div className={`rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${
+          isPro
+            ? "border-emerald-500/30 bg-emerald-500/5"
+            : "border-indigo-500/30 bg-indigo-500/5"
+        }`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+              isPro ? "bg-emerald-500/15 text-emerald-400" : "bg-indigo-500/15 text-indigo-300"
+            }`}>
+              {isPro ? <Crown className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="font-heading font-bold text-sm">
+                  {isPro ? `${subData.plan_name} Active` : "Free Plan Trial"}
+                </p>
+                <Badge variant="outline" className={`text-[10px] rounded-full ${
+                  isPro
+                    ? "border-emerald-500/40 text-emerald-400"
+                    : "border-indigo-500/40 text-indigo-300"
+                }`}>
+                  {isPro ? "Extension Unlocked" : `${subData.usage_count ?? 0} / ${subData.limit ?? 1} used`}
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {isPro
+                  ? "Unlimited AI listings & Flipkart Listing Studio v2.2.0 license ready."
+                  : "Upgrade to Monthly Pro (₹100/mo) or Yearly Pro (₹1,000/yr) for unlimited listings + Chrome Extension."}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            {isPro && subData.license_key ? (
+              <Button size="sm" variant="outline" onClick={copyLicense} className="rounded-full text-xs font-mono border-emerald-500/30">
+                <KeyRound className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
+                {subData.license_key}
+                <Copy className="h-3 w-3 ml-1.5 opacity-70" />
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => navigate("/settings#billing")}
+                className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5"
+              >
+                Unlock Pro — ₹100/mo
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Chrome Extension & Marketplace Tools Section */}
       <div>
@@ -127,7 +193,11 @@ export default function Dashboard() {
             <Puzzle className="w-5 h-5 text-blue-400" /> Chrome Extension &amp; Marketplace Tools
           </h2>
         </div>
-        <MarketplaceCards onConnect={(mp) => setConnectModalMp(mp)} />
+        <MarketplaceCards
+          isPro={isPro}
+          onConnect={(mp) => setConnectModalMp(mp)}
+          onUpgrade={() => navigate("/settings#billing")}
+        />
       </div>
 
       {/* Stat cards */}
@@ -227,28 +297,28 @@ export default function Dashboard() {
             <ResponsiveContainer minWidth={0} minHeight={0} width="100%" height="100%">
               <LineChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis 
-                  dataKey="month" 
-                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
-                  axisLine={false} 
-                  tickLine={false} 
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <YAxis 
-                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} 
-                  axisLine={false} 
-                  tickLine={false} 
+                <YAxis
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <RTooltip 
+                <RTooltip
                   contentStyle={{
                     backgroundColor: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
                     borderRadius: "0.5rem"
                   }}
                 />
-                <Line 
-                  type="monotone" 
-                  dataKey="count" 
-                  stroke="#4F46E5" 
+                <Line
+                  type="monotone"
+                  dataKey="count"
+                  stroke="#4F46E5"
                   strokeWidth={3}
                   dot={{ fill: "#4F46E5", r: 5 }}
                   activeDot={{ r: 7 }}
@@ -335,11 +405,14 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Extension Install Guide / Roadmap Modal */}
+      {/* Extension License / Install Guide / Roadmap Modal */}
       <ConnectMarketplaceModal
         isOpen={!!connectModalMp}
         onClose={() => setConnectModalMp(null)}
         marketplace={connectModalMp}
+        isPro={isPro}
+        licenseKey={subData?.license_key || null}
+        onUpgrade={() => navigate("/settings#billing")}
       />
     </div>
   );

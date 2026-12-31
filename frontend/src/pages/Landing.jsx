@@ -12,7 +12,6 @@ import {
   FileSpreadsheet,
   Moon,
   Sun,
-  Download,
   ShieldCheck,
   CheckCircle2,
   Clock,
@@ -20,6 +19,8 @@ import {
   Check,
   Puzzle,
   Terminal,
+  Crown,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -118,7 +119,6 @@ function Hero() {
 
   return (
     <section ref={ref} className="relative min-h-screen flex flex-col justify-center overflow-hidden pt-28 grain">
-      {/* floating 3D shapes */}
       <motion.img
         src={IMG.abstract}
         style={{ y: y1, rotate: rot }}
@@ -160,8 +160,8 @@ function Hero() {
           className="mt-8 max-w-xl text-base sm:text-lg text-muted-foreground text-balance"
         >
           Turn raw product specs into conversion-ready titles, bullet points, SEO
-          keywords and marketplace-perfect descriptions — then fill Seller Hub fast
-          with our browser-local Chrome Extension.
+          keywords and marketplace-perfect descriptions — then replay them fast inside
+          Seller Hub with our Chrome Extension.
         </motion.p>
 
         <motion.div
@@ -176,7 +176,7 @@ function Hero() {
             onClick={() => (user ? navigate("/dashboard") : startGoogleLogin())}
             className="rounded-full h-14 px-8 text-base font-semibold group"
           >
-            Start generating — it&apos;s free
+            Try Free — 1 AI Listing
             <ArrowUpRight className="ml-1 h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Button>
           <Button
@@ -184,11 +184,11 @@ function Hero() {
             size="lg"
             variant="outline"
             className="rounded-full h-14 px-7 text-base font-semibold border-border bg-background/60 backdrop-blur"
-            data-testid="hero-download-ext-btn"
+            data-testid="hero-pricing-btn"
           >
-            <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
-              <Download className="mr-2 h-4 w-4 text-accent" />
-              Download Extension v{EXTENSION_RELEASE.version}
+            <a href="#pricing">
+              <Crown className="mr-2 h-4 w-4 text-accent" />
+              See Plans — from ₹100/mo
             </a>
           </Button>
         </motion.div>
@@ -241,7 +241,7 @@ const CHAPTERS = [
   {
     n: "04",
     title: "Replay in Seller Hub or export",
-    body: "Use our Flipkart Chrome Extension to replay templates right inside Seller Hub — or download clean Amazon, Flipkart & Meesho .xlsx sheets.",
+    body: "Unlock our Flipkart Chrome Extension to replay templates right inside Seller Hub — or download clean Amazon, Flipkart & Meesho .xlsx sheets.",
     icon: FileSpreadsheet,
     img: IMG.abstract,
   },
@@ -290,6 +290,8 @@ function Manifesto() {
 }
 
 function ExtensionShowcase() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [copiedSha, setCopiedSha] = useState(false);
 
   const handleCopySha = async () => {
@@ -299,6 +301,14 @@ function ExtensionShowcase() {
       setTimeout(() => setCopiedSha(false), 2000);
     } catch {
       setCopiedSha(false);
+    }
+  };
+
+  const handleUnlock = () => {
+    if (user) {
+      navigate("/settings#billing");
+    } else {
+      startGoogleLogin();
     }
   };
 
@@ -315,7 +325,6 @@ function ExtensionShowcase() {
         <div className="pointer-events-none absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-orange-500/15 blur-3xl" />
 
         <div className="relative grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left: Product Pitch + Download CTA */}
           <div className="lg:col-span-7 space-y-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 gap-1.5 px-3 py-1">
@@ -331,16 +340,16 @@ function ExtensionShowcase() {
 
             <div className="space-y-3">
               <p className="font-mono text-xs uppercase tracking-widest text-blue-400 flex items-center gap-2">
-                <Puzzle className="h-3.5 w-3.5" /> No Seller API Keys Required
+                <Puzzle className="h-3.5 w-3.5" /> Included With Pro Plans · No API Keys Required
               </p>
               <h2 className="font-heading font-black text-3xl sm:text-5xl tracking-tight leading-[1.02]">
                 {EXTENSION_RELEASE.name}
                 <span className="text-blue-400"> v{EXTENSION_RELEASE.version}</span>
               </h2>
               <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
-                Skip broken mock OAuth forms and complex API approvals. Capture your real
-                Flipkart Seller Hub listing form once, then replay multi-tab fields,
-                multi-select chips, unit dropdowns, and QC-safe AI descriptions right inside Chrome.
+                Capture your real Flipkart Seller Hub listing form once, then replay multi-tab
+                fields, multi-select chips, unit dropdowns, and QC-safe AI descriptions right
+                inside Chrome — licensed cleanly with your Pro account.
               </p>
             </div>
 
@@ -358,23 +367,20 @@ function ExtensionShowcase() {
 
             <div className="flex flex-wrap items-center gap-4 pt-3">
               <Button
-                asChild
                 size="lg"
-                className="rounded-full h-14 px-8 bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-900/30"
-                data-testid="extension-section-download-btn"
+                onClick={handleUnlock}
+                className="rounded-full h-14 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-900/30"
+                data-testid="extension-section-unlock-btn"
               >
-                <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
-                  <Download className="mr-2 h-5 w-5" />
-                  Download .zip ({EXTENSION_RELEASE.sizeLabel})
-                </a>
+                <Lock className="mr-2 h-4 w-4" />
+                Unlock Extension — ₹100/mo
               </Button>
               <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>{EXTENSION_RELEASE.manifestVersion} · Verified Build</span>
+                <span>{EXTENSION_RELEASE.manifestVersion} · FLS License Key Included</span>
               </div>
             </div>
 
-            {/* SHA-256 checksum */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
@@ -402,7 +408,6 @@ function ExtensionShowcase() {
             </div>
           </div>
 
-          {/* Right: 5-Step Install Guide & Permissions Transparency */}
           <div className="lg:col-span-5 space-y-5">
             <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
               <div className="flex items-center gap-2.5">
@@ -504,8 +509,8 @@ function Stats() {
   const stats = [
     ["10x", "faster listing creation"],
     ["v" + EXTENSION_RELEASE.version, "Flipkart Chrome Extension live"],
-    ["9", "AI-generated fields per product"],
-    ["∞", "products, bulk generated"],
+    ["₹100", "starting monthly Pro price"],
+    ["∞", "products on Pro plans"],
   ];
   return (
     <section className="border-y border-border">
@@ -528,43 +533,142 @@ function Stats() {
   );
 }
 
+const PRICING_TIERS = [
+  {
+    name: "Free Trial",
+    price: "₹0",
+    period: "one-time",
+    description: "Test the AI listing generator before upgrading.",
+    cta: "Start Free",
+    featured: false,
+    badge: null,
+    features: [
+      "1 AI listing generation",
+      "Amazon, Flipkart & Meesho copy preview",
+      "Product workspace & manual edits",
+      "Copy-ready listing bundle",
+    ],
+  },
+  {
+    name: "Monthly Pro",
+    price: "₹100",
+    period: "/month",
+    description: "Full AI Studio + Flipkart Listing Studio Chrome Extension.",
+    cta: "Upgrade to Monthly Pro",
+    featured: true,
+    badge: "Most Popular",
+    features: [
+      "Unlimited AI listings & regenerations",
+      `Flipkart Listing Studio v${EXTENSION_RELEASE.version} (.zip)`,
+      "Personal FLS-XXXX-XXXX-XXXX license key",
+      "Bulk upload & XLSX/CSV exports",
+      "Priority processing queue",
+    ],
+  },
+  {
+    name: "Yearly Pro",
+    price: "₹1,000",
+    period: "/year",
+    description: "Two months free + analytics & upcoming extensions.",
+    cta: "Upgrade to Yearly Pro",
+    featured: false,
+    badge: "Save ₹200",
+    features: [
+      "Everything in Monthly Pro",
+      "Advanced dashboard analytics",
+      "Early access to Amazon Extension",
+      "Early access to Meesho Extension",
+    ],
+  },
+];
+
 function Pricing() {
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const handleSelect = (tierName) => {
+    if (!user) {
+      startGoogleLogin();
+      return;
+    }
+    if (tierName === "Free Trial") {
+      navigate("/dashboard");
+    } else {
+      navigate("/settings#billing");
+    }
+  };
+
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-5 sm:px-8 py-24 sm:py-32">
-      <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="rounded-[2.5rem] border border-border bg-card p-10 sm:p-16 text-center relative overflow-hidden grain">
-        <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-accent/30 blur-3xl" />
-        <p className="font-mono text-xs uppercase tracking-widest text-accent mb-6 relative">Ready when you are</p>
-        <h2 className="font-heading font-black text-4xl sm:text-6xl tracking-tighter max-w-3xl mx-auto relative">
+      <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="text-center max-w-3xl mx-auto mb-14">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent mb-4">Simple INR Pricing</p>
+        <h2 className="font-heading font-black text-4xl sm:text-6xl tracking-tighter">
           Stop writing listings. Start shipping them.
         </h2>
-        <p className="mt-6 text-muted-foreground max-w-xl mx-auto relative">
-          Sign in with Google to generate listings, or download the Flipkart Listing Studio v{EXTENSION_RELEASE.version} Chrome Extension directly.
+        <p className="mt-4 text-muted-foreground">
+          Try 1 AI listing free. Unlock unlimited generations and the Flipkart Chrome Extension starting at ₹100/month via Razorpay.
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4 relative">
-          <Button
-            data-testid="pricing-cta-btn"
-            size="lg"
-            onClick={() => (user ? navigate("/dashboard") : startGoogleLogin())}
-            className="rounded-full h-14 px-10 text-base font-semibold"
-          >
-            Get started free
-            <ArrowUpRight className="ml-1 h-5 w-5" />
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="rounded-full h-14 px-8 text-base font-semibold"
-          >
-            <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
-              <Download className="mr-2 h-4 w-4" />
-              Download Extension
-            </a>
-          </Button>
-        </div>
       </motion.div>
+
+      <div className="grid md:grid-cols-3 gap-6 items-stretch">
+        {PRICING_TIERS.map((tier) => (
+          <motion.div
+            key={tier.name}
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            className={`rounded-3xl border p-8 flex flex-col justify-between relative ${
+              tier.featured
+                ? "border-indigo-500 bg-slate-950 text-slate-100 shadow-2xl shadow-indigo-950/40 ring-1 ring-indigo-500"
+                : "border-border bg-card"
+            }`}
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h3 className="font-heading font-bold text-xl">{tier.name}</h3>
+                {tier.badge && (
+                  <Badge className={`rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    tier.featured
+                      ? "bg-indigo-600 text-white border-0"
+                      : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                  }`}>
+                    {tier.badge}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="font-heading font-black text-5xl tracking-tighter">{tier.price}</span>
+                <span className={`text-sm ${tier.featured ? "text-slate-400" : "text-muted-foreground"}`}>{tier.period}</span>
+              </div>
+              <p className={`text-sm mt-3 ${tier.featured ? "text-slate-300" : "text-muted-foreground"}`}>
+                {tier.description}
+              </p>
+
+              <ul className="space-y-3 mt-7 text-sm">
+                {tier.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5">
+                    <CheckCircle2 className={`h-4 w-4 shrink-0 mt-0.5 ${tier.featured ? "text-emerald-400" : "text-accent"}`} />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Button
+              size="lg"
+              onClick={() => handleSelect(tier.name)}
+              className={`mt-8 w-full rounded-full font-semibold ${
+                tier.featured ? "bg-indigo-600 hover:bg-indigo-500 text-white" : ""
+              }`}
+              variant={tier.featured ? "default" : "outline"}
+            >
+              {tier.cta}
+              <ArrowUpRight className="ml-1 h-4 w-4" />
+            </Button>
+          </motion.div>
+        ))}
+      </div>
     </section>
   );
 }

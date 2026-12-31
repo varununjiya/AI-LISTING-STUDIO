@@ -963,41 +963,29 @@ async def update_settings(data: SettingsModel, user: User = Depends(get_current_
 
 
 # --------------------------------------------------------------------------- #
-# Marketplace & Subscription API Endpoints
+# Subscription & Chrome Extension License API Endpoints
 # --------------------------------------------------------------------------- #
 import services.subscription_service as subscription_service
-from api.marketplaces_router import ConnectPayload, ImportItemPayload, PublishPayload
-
-@api_router.post("/marketplaces/publish")
-async def publish_mp_product(payload: PublishPayload, request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import publish_to_marketplace
-    return await publish_to_marketplace(payload, request, user.user_id)
 from api.subscriptions_router import CreateOrderPayload, VerifyPaymentPayload, Header
 
-@api_router.get("/marketplaces/dashboard")
-async def get_mp_dashboard(request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import get_marketplace_dashboard
-    return await get_marketplace_dashboard(request, user.user_id)
 
-@api_router.post("/marketplaces/{marketplace}/connect")
-async def connect_mp(marketplace: str, payload: ConnectPayload, request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import connect_marketplace
-    return await connect_marketplace(marketplace, payload, request, user.user_id)
+class VerifyLicensePayload(BaseModel):
+    license_key: str
 
-@api_router.delete("/marketplaces/{marketplace}/disconnect")
-async def disconnect_mp(marketplace: str, request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import disconnect_marketplace
-    return await disconnect_marketplace(marketplace, request, user.user_id)
 
-@api_router.get("/marketplaces/{marketplace}/products")
-async def fetch_mp_products(marketplace: str, request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import fetch_marketplace_products
-    return await fetch_marketplace_products(marketplace, request, user.user_id)
+@api_router.get("/subscriptions/license")
+async def get_extension_license(user: User = Depends(get_current_user)):
+    sub_service = subscription_service.SubscriptionService(db)
+    return await sub_service.get_license_info(user.user_id)
 
-@api_router.post("/marketplaces/import")
-async def import_mp_products(payload: ImportItemPayload, request: Request, user: User = Depends(get_current_user)):
-    from api.marketplaces_router import import_marketplace_products
-    return await import_marketplace_products(payload, request, user.user_id)
+
+@api_router.post("/subscriptions/license/verify")
+async def verify_extension_license(payload: VerifyLicensePayload, response: Response):
+    # Allow Chrome Extension activation checks cleanly
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    sub_service = subscription_service.SubscriptionService(db)
+    return await sub_service.verify_license_key(payload.license_key)
+
 
 @api_router.get("/subscriptions/my-subscription")
 async def get_my_sub(request: Request, user: User = Depends(get_current_user)):
@@ -1059,6 +1047,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         FRONTEND_URL,
+        "https://ailisting-studio.vercel.app",
+        "https://ai-listing-studio-vert.vercel.app",
         "http://localhost:3000",
         "http://localhost:5173",
     ],

@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
   Upload,
-  Download,
   FileSpreadsheet,
   Settings as SettingsIcon,
   Boxes,
@@ -13,6 +12,8 @@ import {
   LogOut,
   Menu,
   X,
+  Crown,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,17 +27,20 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import api from "@/lib/api";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, testid: "nav-dashboard" },
-  { to: "/import-products", label: "Import Products", icon: Download, testid: "nav-import-products" },
   { to: "/products", label: "Products", icon: Package, testid: "nav-products" },
   { to: "/bulk-upload", label: "Bulk Upload", icon: Upload, testid: "nav-bulk-upload" },
   { to: "/exports", label: "Exports", icon: FileSpreadsheet, testid: "nav-exports" },
-  { to: "/settings", label: "Settings", icon: SettingsIcon, testid: "nav-settings" },
+  { to: "/settings", label: "Settings & Billing", icon: SettingsIcon, testid: "nav-settings" },
 ];
 
-function SidebarContent({ onNavigate }) {
+function SidebarContent({ onNavigate, subData }) {
+  const navigate = useNavigate();
+  const isPro = Boolean(subData?.extension_access || subData?.is_unlimited);
+
   return (
     <div className="flex h-full flex-col">
       <NavLink to="/dashboard" className="flex items-center gap-2 px-6 h-16 border-b border-border" data-testid="sidebar-logo">
@@ -66,11 +70,36 @@ function SidebarContent({ onNavigate }) {
           </NavLink>
         ))}
       </nav>
-      <div className="p-4 m-3 rounded-2xl bg-secondary">
-        <p className="font-heading text-xs font-bold mb-1">AI Engine ready</p>
-        <p className="text-xs text-muted-foreground">
-          Configure your provider or bring your own key in Settings.
+      <div className={`p-4 m-3 rounded-2xl border ${isPro ? "bg-emerald-500/10 border-emerald-500/30" : "bg-secondary border-border"}`}>
+        <div className="flex items-center gap-1.5 mb-1">
+          {isPro ? (
+            <Crown className="h-3.5 w-3.5 text-emerald-500" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5 text-accent" />
+          )}
+          <p className="font-heading text-xs font-bold">
+            {isPro ? `${subData?.plan_name || "Pro Active"}` : "Free Plan"}
+          </p>
+        </div>
+        <p className="text-[11px] text-muted-foreground mb-3">
+          {isPro
+            ? "Unlimited AI listings & Chrome Extension license active."
+            : `${subData?.usage_count ?? 0}/${subData?.limit ?? 1} trial generation used. Unlock unlimited + Extension.`}
         </p>
+        <Button
+          size="sm"
+          onClick={() => {
+            onNavigate?.();
+            navigate("/settings#billing");
+          }}
+          className={`w-full h-8 rounded-xl text-xs font-semibold ${
+            isPro
+              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+              : "bg-indigo-600 hover:bg-indigo-700 text-white"
+          }`}
+        >
+          {isPro ? "View License Key" : "Upgrade — ₹100/mo"}
+        </Button>
       </div>
     </div>
   );
@@ -81,6 +110,13 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [subData, setSubData] = useState(null);
+
+  useEffect(() => {
+    api.get("/subscriptions/my-subscription")
+      .then((res) => setSubData(res.data))
+      .catch(() => {});
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -98,7 +134,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 border-r border-border bg-card flex-col z-40">
-        <SidebarContent />
+        <SidebarContent subData={subData} />
       </aside>
 
       {/* Mobile sidebar */}
@@ -113,7 +149,7 @@ export default function DashboardLayout() {
             >
               <X className="h-4 w-4" />
             </button>
-            <SidebarContent onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent onNavigate={() => setMobileOpen(false)} subData={subData} />
           </aside>
         </div>
       )}
@@ -153,8 +189,8 @@ export default function DashboardLayout() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel className="truncate">{user?.email}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate("/settings")} data-testid="menu-settings">
-                  <SettingsIcon className="mr-2 h-4 w-4" /> Settings
+                <DropdownMenuItem onClick={() => navigate("/settings#billing")} data-testid="menu-settings">
+                  <SettingsIcon className="mr-2 h-4 w-4" /> Settings &amp; Billing
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleLogout} data-testid="menu-logout">
                   <LogOut className="mr-2 h-4 w-4" /> Log out

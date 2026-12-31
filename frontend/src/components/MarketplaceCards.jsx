@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MarketplaceIcon } from "@/components/MarketplaceIcons";
 import { EXTENSION_RELEASE } from "@/lib/extensionRelease";
-import { CheckCircle2, Clock, Download, BookOpen, Sparkles } from "lucide-react";
+import { CheckCircle2, Clock, Download, BookOpen, Sparkles, Lock, Crown } from "lucide-react";
 
 const TOOLS = [
   {
@@ -12,12 +12,11 @@ const TOOLS = [
     name: "Flipkart Chrome Extension",
     subtitle: `Flipkart Listing Studio v${EXTENSION_RELEASE.version}`,
     status: "live",
-    badge: "Live · Ready",
     accentBar: "bg-blue-500",
     description:
       "Capture & replay Seller Hub forms, auto-switch tabs, handle multi-select chips, bulk fill rows, and generate QC-safe Description & Search Keywords.",
     bullets: [
-      "Direct .zip download — works in Chrome",
+      "Direct .zip download + Pro license key",
       "No Flipkart API keys or OTP needed",
       "100% browser-local templates & photos",
     ],
@@ -27,14 +26,13 @@ const TOOLS = [
     name: "Amazon Listing Extension",
     subtitle: "Seller Central Helper (Roadmap)",
     status: "soon",
-    badge: "Coming Soon",
     accentBar: "bg-amber-500",
     description:
       "Browser extension support for Amazon Seller Central is planned next. Today, generate SEO titles, bullets & backend keywords and export clean XLSX/CSV sheets.",
     bullets: [
       "AI Copy & Backend Keywords live now",
       "Excel / CSV export ready today",
-      "No fake API auto-push required",
+      "Included free for Yearly Pro members",
     ],
   },
   {
@@ -42,23 +40,23 @@ const TOOLS = [
     name: "Meesho Supplier Extension",
     subtitle: "Supplier Panel Helper (Roadmap)",
     status: "soon",
-    badge: "Coming Soon",
     accentBar: "bg-pink-500",
     description:
       "Browser extension support for Meesho Supplier Panel is planned next. Generate clean Meesho titles, highlights & tags and export spreadsheets today.",
     bullets: [
       "AI Copy & Tags live in workspace",
       "Bulk CSV / XLSX export ready today",
-      "Multi-marketplace roadmap in progress",
+      "Included free for Yearly Pro members",
     ],
   },
 ];
 
-export default function MarketplaceCards({ onConnect }) {
+export default function MarketplaceCards({ onConnect, isPro = false, onUpgrade }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {TOOLS.map((tool) => {
         const isLive = tool.status === "live";
+        const badgeLabel = isLive ? (isPro ? "Unlocked" : "Pro · ₹100/mo") : "Coming Soon";
         return (
           <Card
             key={tool.id}
@@ -83,12 +81,18 @@ export default function MarketplaceCards({ onConnect }) {
                     variant="outline"
                     className={`text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 font-semibold shrink-0 ${
                       isLive
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        ? isPro
+                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                          : "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
                         : "bg-amber-500/10 text-amber-300 border-amber-500/30"
                     }`}
                   >
-                    {isLive ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                    {tool.badge}
+                    {isLive ? (
+                      isPro ? <CheckCircle2 className="w-3 h-3" /> : <Crown className="w-3 h-3" />
+                    ) : (
+                      <Clock className="w-3 h-3" />
+                    )}
+                    {badgeLabel}
                   </Badge>
                 </div>
 
@@ -106,23 +110,41 @@ export default function MarketplaceCards({ onConnect }) {
 
               <div className="pt-2 space-y-2">
                 {isLive ? (
-                  <>
-                    <Button
-                      asChild
-                      className="w-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5"
-                    >
-                      <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
-                        <Download className="w-4 h-4" /> Download Extension ({EXTENSION_RELEASE.sizeLabel})
-                      </a>
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => onConnect && onConnect(tool.id)}
-                      className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" /> Install Guide &amp; SHA-256
-                    </Button>
-                  </>
+                  isPro ? (
+                    <>
+                      <Button
+                        asChild
+                        className="w-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5"
+                      >
+                        <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                          <Download className="w-4 h-4" /> Download Extension ({EXTENSION_RELEASE.sizeLabel})
+                        </a>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => onConnect && onConnect(tool.id)}
+                        className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" /> License Key &amp; Install Guide
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        onClick={() => (onUpgrade ? onUpgrade() : onConnect && onConnect(tool.id))}
+                        className="w-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5"
+                      >
+                        <Lock className="w-3.5 h-3.5" /> Unlock Extension — ₹100/mo
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => onConnect && onConnect(tool.id)}
+                        className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" /> View Features &amp; Install Guide
+                      </Button>
+                    </>
+                  )
                 ) : (
                   <Button
                     variant="outline"
