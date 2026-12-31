@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Save, Loader2, Cpu, KeyRound, CheckCircle2, AlertTriangle, Sparkles, CreditCard, ShieldCheck, Trash2, ExternalLink, Zap, Layers, RefreshCw } from "lucide-react";
+import { Save, Loader2, Cpu, CheckCircle2, Sparkles, CreditCard, Zap, Puzzle } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { MarketplaceIcon } from "@/components/MarketplaceIcons";
+import MarketplaceCards from "@/components/MarketplaceCards";
 import ConnectMarketplaceModal from "@/components/ConnectMarketplaceModal";
 import {
   Select,
@@ -51,26 +48,15 @@ const loadRazorpayScript = () => {
 
 export default function Settings() {
   const [form, setForm] = useState(DEFAULTS);
-  const [meta, setMeta] = useState({ ai_configured: false, emergent_key_available: false, api_key_set: false });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  
-  // Marketplaces state
-  const [marketplaces, setMarketplaces] = useState(null);
+
+  // Extension guide / roadmap modal state
   const [connectModalMp, setConnectModalMp] = useState(null);
 
   // Subscription state
   const [subData, setSubData] = useState(null);
   const [upgradingPlan, setUpgradingPlan] = useState(null);
-
-  const loadMarketplaces = async () => {
-    try {
-      const res = await api.get("/marketplaces/dashboard");
-      setMarketplaces(res.data);
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const loadSubscription = async () => {
     try {
@@ -84,16 +70,13 @@ export default function Settings() {
   useEffect(() => {
     Promise.all([
       api.get("/settings"),
-      loadMarketplaces(),
       loadSubscription(),
     ]).then(([{ data }]) => {
       setForm({ ...DEFAULTS, ...data, api_key: "" });
-      setMeta({
-        ai_configured: data.ai_configured,
-        emergent_key_available: data.emergent_key_available,
-        api_key_set: !!data.api_key_set,
-      });
       setLoading(false);
+    }).catch(() => {
+      setLoading(false);
+      toast.error("Failed to load settings");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -108,29 +91,13 @@ export default function Settings() {
         title_char_limit: parseInt(form.title_char_limit, 10) || 200,
         description_char_limit: parseInt(form.description_char_limit, 10) || 2000,
       };
-      const { data } = await api.put("/settings", payload);
-      setMeta({
-        ai_configured: data.ai_configured,
-        emergent_key_available: data.emergent_key_available,
-        api_key_set: !!data.api_key_set,
-      });
+      await api.put("/settings", payload);
       setForm((f) => ({ ...f, api_key: "" }));
       toast.success("Settings saved successfully");
     } catch {
       toast.error("Save failed");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleDisconnect = async (mp) => {
-    if (!window.confirm(`Are you sure you want to disconnect ${mp.toUpperCase()}?`)) return;
-    try {
-      await api.delete(`/marketplaces/${mp}/disconnect`);
-      toast.success(`${mp.toUpperCase()} disconnected`);
-      loadMarketplaces();
-    } catch (err) {
-      toast.error("Failed to disconnect marketplace");
     }
   };
 
@@ -162,7 +129,7 @@ export default function Settings() {
             });
             toast.success(`Upgraded to ${order.plan_name} successfully!`);
             loadSubscription();
-          } catch (err) {
+          } catch {
             toast.error("Payment verification failed");
           }
         },
@@ -188,7 +155,7 @@ export default function Settings() {
       await api.post("/subscriptions/cancel");
       toast.success("Subscription cancelled");
       loadSubscription();
-    } catch (err) {
+    } catch {
       toast.error("Failed to cancel subscription");
     }
   };
@@ -196,90 +163,26 @@ export default function Settings() {
   if (loading) return <div className="h-64 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
 
   return (
-    <div className="space-y-8 max-w-4xl pb-12" data-testid="settings-page">
+    <div className="space-y-8 max-w-5xl pb-12" data-testid="settings-page">
       <Breadcrumbs items={[{ label: "Dashboard", to: "/dashboard" }, { label: "Settings" }]} />
-      
+
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Configuration & SaaS Management</p>
-        <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight">Settings & Marketplace Connections</h1>
-        <p className="text-slate-400 text-sm mt-1">Manage Amazon, Flipkart & Meesho seller accounts, AI providers, and subscription billing.</p>
+        <p className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Configuration &amp; Tools</p>
+        <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight">Settings &amp; Chrome Extensions</h1>
+        <p className="text-slate-400 text-sm mt-1">Download the Flipkart Listing Studio Chrome Extension, view Amazon &amp; Meesho roadmap, configure AI providers, and manage your subscription.</p>
       </div>
 
-      {/* ---------------- Marketplace Connections Section ---------------- */}
+      {/* ---------------- Browser Extensions & Listing Tools Section ---------------- */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2.5">
-            <Layers className="h-5 w-5 text-indigo-400" />
-            <h2 className="font-heading font-bold text-lg text-slate-100">Marketplace Accounts</h2>
+            <Puzzle className="h-5 w-5 text-blue-400" />
+            <h2 className="font-heading font-bold text-lg text-slate-100">Browser Extensions &amp; Listing Tools</h2>
           </div>
-          <p className="text-xs text-slate-400">Connect seller accounts to import catalog items</p>
+          <p className="text-xs text-slate-400">No Seller API keys, OAuth apps, or OTP required</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { id: "amazon", name: "Amazon SP-API" },
-            { id: "flipkart", name: "Flipkart Seller API" },
-            { id: "meesho", name: "Meesho Seller API" },
-          ].map((mp) => {
-            const mpConn = marketplaces?.[mp.id] || { connected: false };
-            return (
-              <div key={mp.id} className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 flex flex-col justify-between space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                      <MarketplaceIcon marketplace={mp.id} className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-slate-100 text-sm">{mp.name}</h4>
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] px-2 py-0.5 rounded-full ${
-                          mpConn.connected ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" : "bg-slate-800 text-slate-400"
-                        }`}
-                      >
-                        {mpConn.connected ? "Connected" : "Disconnected"}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-
-                {mpConn.connected ? (
-                  <div className="space-y-2">
-                    <div className="text-xs text-slate-400 truncate">
-                      Listings: <span className="text-slate-200 font-semibold">{mpConn.total_listings}</span> | Orders: <span className="text-slate-200 font-semibold">{mpConn.total_orders}</span>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setConnectModalMp(mp.id)}
-                        className="flex-1 text-xs border-slate-700 bg-slate-850 hover:bg-slate-800 text-slate-200"
-                      >
-                        Configure
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleDisconnect(mp.id)}
-                        className="text-rose-400 hover:bg-rose-500/10 text-xs px-2.5"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <Button
-                    size="sm"
-                    onClick={() => setConnectModalMp(mp.id)}
-                    className="w-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white"
-                  >
-                    Connect Account
-                  </Button>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <MarketplaceCards onConnect={(mp) => setConnectModalMp(mp)} />
       </div>
 
       {/* ---------------- Subscriptions & Billing Section ---------------- */}
@@ -287,7 +190,7 @@ export default function Settings() {
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2.5">
             <CreditCard className="h-5 w-5 text-indigo-400" />
-            <h2 className="font-heading font-bold text-lg text-slate-100">Subscription & Usage Limits</h2>
+            <h2 className="font-heading font-bold text-lg text-slate-100">Subscription &amp; Usage Limits</h2>
           </div>
           <Badge className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 uppercase text-xs">
             {subData?.plan_name || "Free Plan"}
@@ -324,7 +227,7 @@ export default function Settings() {
               <ul className="text-xs text-slate-300 space-y-2 mt-3">
                 <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Unlimited AI Generations</li>
                 <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Priority Processing Queue</li>
-                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Amazon, Flipkart & Meesho Sync</li>
+                <li className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> Flipkart Chrome Extension &amp; Bulk Exports</li>
               </ul>
             </div>
 
@@ -390,7 +293,7 @@ export default function Settings() {
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8 space-y-6">
         <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
           <Cpu className="h-5 w-5 text-indigo-400" />
-          <h2 className="font-heading font-bold text-lg text-slate-100">AI & Image Generation Engine</h2>
+          <h2 className="font-heading font-bold text-lg text-slate-100">AI &amp; Image Generation Engine</h2>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-5">
@@ -415,9 +318,9 @@ export default function Settings() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-800 text-slate-100">
-                <SelectItem value="professional">Professional & Premium</SelectItem>
-                <SelectItem value="engaging">Engaging & Casual</SelectItem>
-                <SelectItem value="luxury">Luxury & High-End</SelectItem>
+                <SelectItem value="professional">Professional &amp; Premium</SelectItem>
+                <SelectItem value="engaging">Engaging &amp; Casual</SelectItem>
+                <SelectItem value="luxury">Luxury &amp; High-End</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -430,12 +333,11 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* Connect Modal */}
+      {/* Extension Install Guide / Roadmap Modal */}
       <ConnectMarketplaceModal
         isOpen={!!connectModalMp}
         onClose={() => setConnectModalMp(null)}
         marketplace={connectModalMp}
-        onSuccess={loadMarketplaces}
       />
     </div>
   );

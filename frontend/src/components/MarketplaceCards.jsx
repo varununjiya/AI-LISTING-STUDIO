@@ -3,118 +3,133 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MarketplaceIcon } from "@/components/MarketplaceIcons";
-import { CheckCircle2, XCircle, Plus, RefreshCw, ShoppingCart, Package, IndianRupee, Layers } from "lucide-react";
+import { EXTENSION_RELEASE } from "@/lib/extensionRelease";
+import { CheckCircle2, Clock, Download, BookOpen, Sparkles } from "lucide-react";
 
-export default function MarketplaceCards({ data, onConnect, onRefresh }) {
-  const marketplaces = [
-    { id: "amazon", name: "Amazon SP-API", badgeBg: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-    { id: "flipkart", name: "Flipkart Seller API", badgeBg: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
-    { id: "meesho", name: "Meesho Seller API", badgeBg: "bg-pink-500/10 text-pink-400 border-pink-500/30" },
-  ];
+const TOOLS = [
+  {
+    id: "flipkart",
+    name: "Flipkart Chrome Extension",
+    subtitle: `Flipkart Listing Studio v${EXTENSION_RELEASE.version}`,
+    status: "live",
+    badge: "Live · Ready",
+    accentBar: "bg-blue-500",
+    description:
+      "Capture & replay Seller Hub forms, auto-switch tabs, handle multi-select chips, bulk fill rows, and generate QC-safe Description & Search Keywords.",
+    bullets: [
+      "Direct .zip download — works in Chrome",
+      "No Flipkart API keys or OTP needed",
+      "100% browser-local templates & photos",
+    ],
+  },
+  {
+    id: "amazon",
+    name: "Amazon Listing Extension",
+    subtitle: "Seller Central Helper (Roadmap)",
+    status: "soon",
+    badge: "Coming Soon",
+    accentBar: "bg-amber-500",
+    description:
+      "Browser extension support for Amazon Seller Central is planned next. Today, generate SEO titles, bullets & backend keywords and export clean XLSX/CSV sheets.",
+    bullets: [
+      "AI Copy & Backend Keywords live now",
+      "Excel / CSV export ready today",
+      "No fake API auto-push required",
+    ],
+  },
+  {
+    id: "meesho",
+    name: "Meesho Supplier Extension",
+    subtitle: "Supplier Panel Helper (Roadmap)",
+    status: "soon",
+    badge: "Coming Soon",
+    accentBar: "bg-pink-500",
+    description:
+      "Browser extension support for Meesho Supplier Panel is planned next. Generate clean Meesho titles, highlights & tags and export spreadsheets today.",
+    bullets: [
+      "AI Copy & Tags live in workspace",
+      "Bulk CSV / XLSX export ready today",
+      "Multi-marketplace roadmap in progress",
+    ],
+  },
+];
 
+export default function MarketplaceCards({ onConnect }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {marketplaces.map((mp) => {
-        const mpData = data?.[mp.id] || { connected: false };
-        const isConnected = mpData.connected;
-
+      {TOOLS.map((tool) => {
+        const isLive = tool.status === "live";
         return (
-          <Card key={mp.id} className="bg-slate-900 border-slate-800 text-slate-100 relative overflow-hidden group hover:border-slate-700 transition-all duration-300 shadow-xl">
-            {/* Top Accent Line */}
-            <div
-              className={`h-1 w-full ${
-                mp.id === "amazon" ? "bg-amber-500" : mp.id === "flipkart" ? "bg-blue-500" : "bg-pink-500"
-              }`}
-            />
+          <Card
+            key={tool.id}
+            className="bg-slate-900 border-slate-800 text-slate-100 relative overflow-hidden group hover:border-slate-700 transition-all duration-300 shadow-xl flex flex-col"
+          >
+            <div className={`h-1 w-full ${tool.accentBar}`} />
 
-            <CardContent className="p-5 space-y-4">
-              {/* Header */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner">
-                    <MarketplaceIcon marketplace={mp.id} className="w-7 h-7" />
+            <CardContent className="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner shrink-0">
+                      <MarketplaceIcon marketplace={tool.id} className="w-7 h-7" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-slate-100 text-base truncate">{tool.name}</h3>
+                      <p className="text-slate-400 text-xs truncate">{tool.subtitle}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold text-slate-100 text-base">{mp.name}</h3>
-                    <p className="text-slate-400 text-xs">
-                      {isConnected ? `ID: ${mpData.seller_id || "Connected"}` : "Not connected"}
-                    </p>
-                  </div>
+
+                  <Badge
+                    variant="outline"
+                    className={`text-[10px] px-2.5 py-0.5 rounded-full flex items-center gap-1 font-semibold shrink-0 ${
+                      isLive
+                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                        : "bg-amber-500/10 text-amber-300 border-amber-500/30"
+                    }`}
+                  >
+                    {isLive ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                    {tool.badge}
+                  </Badge>
                 </div>
 
-                <Badge
-                  variant="outline"
-                  className={`text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1 font-medium ${
-                    isConnected
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-slate-800 text-slate-400 border-slate-700"
-                  }`}
-                >
-                  {isConnected ? (
-                    <>
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Connected
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-3 h-3 text-slate-400" /> Disconnected
-                    </>
-                  )}
-                </Badge>
+                <p className="text-xs text-slate-300 leading-relaxed">{tool.description}</p>
+
+                <ul className="space-y-1.5 text-xs text-slate-400">
+                  {tool.bullets.map((b) => (
+                    <li key={b} className="flex items-center gap-2">
+                      <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isLive ? "text-blue-400" : "text-slate-500"}`} />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Metrics Grid */}
-              {isConnected ? (
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <Layers className="w-3.5 h-3.5 text-indigo-400" /> Total Listings
-                    </div>
-                    <div className="text-lg font-bold text-slate-100 mt-1">{mpData.total_listings}</div>
-                  </div>
-
-                  <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <ShoppingCart className="w-3.5 h-3.5 text-emerald-400" /> Orders
-                    </div>
-                    <div className="text-lg font-bold text-slate-100 mt-1">{mpData.total_orders}</div>
-                  </div>
-
-                  <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <Package className="w-3.5 h-3.5 text-purple-400" /> Inventory
-                    </div>
-                    <div className="text-lg font-bold text-slate-100 mt-1">{mpData.total_inventory}</div>
-                  </div>
-
-                  <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800/80">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                      <IndianRupee className="w-3.5 h-3.5 text-amber-400" /> Revenue
-                    </div>
-                    <div className="text-lg font-bold text-amber-300 mt-1">₹{mpData.total_revenue.toLocaleString("en-IN")}</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="py-6 text-center text-slate-500 bg-slate-950/30 rounded-lg border border-slate-800/50">
-                  <p className="text-xs">Connect your account to sync catalog, inventory, & orders.</p>
-                </div>
-              )}
-
-              {/* Action Button */}
-              <div className="pt-1">
-                {isConnected ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => onConnect(mp.id)}
-                    className="w-full text-xs border-slate-800 bg-slate-850 hover:bg-slate-800 text-slate-300"
-                  >
-                    Manage Connection
-                  </Button>
+              <div className="pt-2 space-y-2">
+                {isLive ? (
+                  <>
+                    <Button
+                      asChild
+                      className="w-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5"
+                    >
+                      <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                        <Download className="w-4 h-4" /> Download Extension ({EXTENSION_RELEASE.sizeLabel})
+                      </a>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => onConnect && onConnect(tool.id)}
+                      className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" /> Install Guide &amp; SHA-256
+                    </Button>
+                  </>
                 ) : (
                   <Button
-                    onClick={() => onConnect(mp.id)}
-                    className="w-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5 shadow-md shadow-indigo-500/20"
+                    variant="outline"
+                    onClick={() => onConnect && onConnect(tool.id)}
+                    className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300"
                   >
-                    <Plus className="w-4 h-4" /> Connect Account
+                    View Roadmap &amp; Alternatives
                   </Button>
                 )}
               </div>

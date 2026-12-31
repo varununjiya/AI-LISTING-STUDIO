@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Copy, RefreshCw, Save, Sparkles, Loader2, Pencil, History as HistoryIcon,
-  Bot, CopyPlus, Gauge, RotateCcw, CheckCircle2, AlertTriangle,
+  Bot, CopyPlus, Gauge, RotateCcw, CheckCircle2, AlertTriangle, Download,
 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -271,8 +271,8 @@ export default function ProductDetails() {
             <>
               <div className="flex justify-end">
                 <Button onClick={() => setPushModalMp("amazon")} className="bg-amber-500 hover:bg-amber-600 text-black font-bold">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Push Listing to Amazon Seller Account
+                  <Copy className="mr-2 h-4 w-4" />
+                  Copy Listing Bundle for Amazon
                 </Button>
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
@@ -293,8 +293,8 @@ export default function ProductDetails() {
             <>
               <div className="flex justify-end">
                 <Button onClick={() => setPushModalMp("flipkart")} className="bg-blue-600 hover:bg-blue-700 text-white font-bold">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Push Listing to Flipkart Seller Hub
+                  <Download className="mr-2 h-4 w-4" />
+                  Open in Flipkart Extension
                 </Button>
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
@@ -313,8 +313,8 @@ export default function ProductDetails() {
             <>
               <div className="flex justify-end">
                 <Button onClick={() => setPushModalMp("meesho")} className="bg-pink-600 hover:bg-pink-700 text-white font-bold">
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Push Catalog to Meesho Supplier Panel
+                  <Copy className="mr-2 h-4 w-4" />
+                  Copy Catalog Bundle for Meesho
                 </Button>
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
@@ -438,7 +438,7 @@ export default function ProductDetails() {
         isOpen={Boolean(pushModalMp)}
         onClose={() => setPushModalMp(null)}
         marketplace={pushModalMp}
-        product={product}
+        product={product ? { ...product, listing } : null}
       />
     </div>
   );

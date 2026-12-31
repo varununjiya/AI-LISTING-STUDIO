@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Package, FileText, ImageIcon, Download, Plus, Search, ArrowUpRight,
-  Gauge, Activity, Sparkles, Boxes, TrendingUp,
+  Gauge, Activity, Sparkles, Boxes, TrendingUp, Puzzle,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
-  LineChart, Line, CartesianGrid, Legend,
+  LineChart, Line, CartesianGrid,
 } from "recharts";
 import api from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -54,20 +54,10 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
-  const [mpDashboard, setMpDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [connectModalMp, setConnectModalMp] = useState(null);
-
-  const loadMarketplaceDashboard = useCallback(async () => {
-    try {
-      const res = await api.get("/marketplaces/dashboard");
-      setMpDashboard(res.data);
-    } catch (e) {
-      console.error("Failed to load marketplace dashboard", e);
-    }
-  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,13 +75,12 @@ export default function Dashboard() {
 
       setStats(s.data);
       setProducts(p.data);
-      await loadMarketplaceDashboard();
     } catch {
       toast.error("Failed to load dashboard");
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, loadMarketplaceDashboard]);
+  }, [search, statusFilter]);
 
   useEffect(() => {
     load();
@@ -114,7 +103,7 @@ export default function Dashboard() {
     <div className="space-y-6" data-testid="dashboard-page">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-accent mb-2">Multi-Marketplace SaaS</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-accent mb-2">AI Listing + Chrome Extension</p>
           <h1 className="font-heading font-black text-3xl sm:text-4xl tracking-tight">Dashboard</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -131,18 +120,14 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Marketplace Cards Section */}
+      {/* Chrome Extension & Marketplace Tools Section */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-slate-200 flex items-center gap-2">
-            <Boxes className="w-5 h-5 text-indigo-400" /> Connected Marketplaces
+            <Puzzle className="w-5 h-5 text-blue-400" /> Chrome Extension &amp; Marketplace Tools
           </h2>
         </div>
-        <MarketplaceCards
-          data={mpDashboard}
-          onConnect={(mp) => setConnectModalMp(mp)}
-          onRefresh={loadMarketplaceDashboard}
-        />
+        <MarketplaceCards onConnect={(mp) => setConnectModalMp(mp)} />
       </div>
 
       {/* Stat cards */}
@@ -350,12 +335,11 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Connect Marketplace Modal */}
+      {/* Extension Install Guide / Roadmap Modal */}
       <ConnectMarketplaceModal
         isOpen={!!connectModalMp}
         onClose={() => setConnectModalMp(null)}
         marketplace={connectModalMp}
-        onSuccess={loadMarketplaceDashboard}
       />
     </div>
   );
