@@ -21,6 +21,7 @@ import {
   Terminal,
   Crown,
   Lock,
+  PlayCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -442,6 +443,40 @@ function ExtensionShowcase() {
                 ))}
               </ul>
             </div>
+          </div>
+        </div>
+
+        {/* Embedded Setup & Usage Walkthrough Video */}
+        <div className="relative mt-10 pt-10 border-t border-slate-800/80 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <PlayCircle className="h-5 w-5 text-blue-400" />
+              <div>
+                <h3 className="font-heading font-bold text-lg text-slate-100">
+                  Watch: Install, Activate &amp; Use in 42 Seconds
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Step-by-step walkthrough from ZIP download to Seller Hub auto-fill &amp; AI Writer.
+                </p>
+              </div>
+            </div>
+            <Badge variant="outline" className="rounded-full border-blue-500/30 bg-blue-500/10 text-blue-300 font-mono text-[10px] px-3 py-1">
+              HD 720p · 0:42
+            </Badge>
+          </div>
+
+          <div className="overflow-hidden rounded-3xl border border-slate-700/80 bg-[#070b14] shadow-2xl shadow-blue-950/30">
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              poster="/downloads/flipkart-listing-studio-v2.2-poster.jpg"
+              className="w-full aspect-video block bg-[#070b14]"
+              data-testid="extension-tutorial-video"
+            >
+              <source src="/downloads/flipkart-listing-studio-v2.2-tutorial.mp4" type="video/mp4" />
+              Your browser does not support HTML5 video playback.
+            </video>
           </div>
         </div>
       </motion.div>
