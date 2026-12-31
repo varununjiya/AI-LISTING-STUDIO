@@ -4,8 +4,8 @@ export const EXTENSION_RELEASE = {
   manifestVersion: "MV3",
   fileName: "flipkart-listing-studio-v2.2.0.zip",
   downloadUrl: "/downloads/flipkart-listing-studio-v2.2.0.zip",
-  sizeLabel: "83.4 KB",
-  sha256: "509C5612BCE37E4DB70698A58ECDBC328CAF84F0327B97028349AB050137A13D",
+  sizeLabel: "83.5 KB",
+  sha256: "7E2F0674F67A63A00F0ED02652416C1BE2FFBD1B457DF4962AEC5E83A64798ED",
   targetHost: "seller.flipkart.com",
   permissions: [
     "storage & unlimitedStorage (local templates, photos, AI & license settings)",
