@@ -177,7 +177,7 @@ function Hero() {
             onClick={() => (user ? navigate("/dashboard") : startGoogleLogin())}
             className="rounded-full h-14 px-8 text-base font-semibold group"
           >
-            Try Free — 1 AI Listing
+            Start Free Web App
             <ArrowUpRight className="ml-1 h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Button>
           <Button
@@ -189,7 +189,7 @@ function Hero() {
           >
             <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
               <Download className="mr-2 h-4 w-4 text-accent" />
-              Try 1 Free Listing (.zip)
+              Download Chrome Extension
             </a>
           </Button>
         </motion.div>
