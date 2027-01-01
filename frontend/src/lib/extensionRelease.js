@@ -4,8 +4,8 @@ export const EXTENSION_RELEASE = {
   manifestVersion: "MV3",
   fileName: "flipkart-listing-studio-v2.2.0.zip",
   downloadUrl: "/downloads/flipkart-listing-studio-v2.2.0.zip",
-  sizeLabel: "83.5 KB",
-  sha256: "7E2F0674F67A63A00F0ED02652416C1BE2FFBD1B457DF4962AEC5E83A64798ED",
+  sizeLabel: "85.0 KB",
+  sha256: "74C4610AD223C516976C592AF94E7FA9E91B4E999AB126E8238A43D091208174",
   targetHost: "seller.flipkart.com",
   permissions: [
     "storage & unlimitedStorage (local templates, photos, AI & license settings)",
@@ -14,6 +14,7 @@ export const EXTENSION_RELEASE = {
     "Optional AI APIs: OpenRouter, Google Gemini, or OpenAI (your own key)",
   ],
   highlights: [
+    "Includes 1 Free Listing Trial (no key needed) + Pro key unlock",
     "Built-in FLS-XXXX-XXXX-XXXX Pro license activation gate",
     "Live Key–Value form capture & non-blocking Scan Whole Page",
     "Auto tab-switch replay across Price, Stock, Product & Additional Description",
