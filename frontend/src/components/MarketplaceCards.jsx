@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MarketplaceIcon } from "@/components/MarketplaceIcons";
 import { EXTENSION_RELEASE } from "@/lib/extensionRelease";
-import { CheckCircle2, Clock, Download, BookOpen, Sparkles, Lock, Crown } from "lucide-react";
+import { CheckCircle2, Clock, Download, BookOpen, Sparkles, Crown } from "lucide-react";
 
 const TOOLS = [
   {
@@ -56,7 +56,7 @@ export default function MarketplaceCards({ onConnect, isPro = false, onUpgrade }
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {TOOLS.map((tool) => {
         const isLive = tool.status === "live";
-        const badgeLabel = isLive ? (isPro ? "Unlocked" : "Pro · ₹100/mo") : "Coming Soon";
+        const badgeLabel = isLive ? (isPro ? "Unlocked" : "1 Free Trial") : "Coming Soon";
         return (
           <Card
             key={tool.id}
@@ -131,17 +131,19 @@ export default function MarketplaceCards({ onConnect, isPro = false, onUpgrade }
                   ) : (
                     <>
                       <Button
-                        onClick={() => (onUpgrade ? onUpgrade() : onConnect && onConnect(tool.id))}
-                        className="w-full text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center gap-1.5"
+                        asChild
+                        className="w-full text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5"
                       >
-                        <Lock className="w-3.5 h-3.5" /> Unlock Extension — ₹100/mo
+                        <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                          <Download className="w-4 h-4" /> Download Free Trial ({EXTENSION_RELEASE.sizeLabel})
+                        </a>
                       </Button>
                       <Button
                         variant="outline"
-                        onClick={() => onConnect && onConnect(tool.id)}
-                        className="w-full text-xs border-slate-800 bg-slate-950 hover:bg-slate-800 text-slate-300 flex items-center justify-center gap-1.5"
+                        onClick={() => (onUpgrade ? onUpgrade() : onConnect && onConnect(tool.id))}
+                        className="w-full text-xs border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 flex items-center justify-center gap-1.5"
                       >
-                        <BookOpen className="w-3.5 h-3.5" /> View Features &amp; Install Guide
+                        <Crown className="w-3.5 h-3.5 text-amber-300" /> Upgrade to Pro — ₹100/mo
                       </Button>
                     </>
                   )

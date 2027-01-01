@@ -100,26 +100,36 @@ export default function ConnectMarketplaceModal({
                 </Button>
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-3">
-                <div className="flex items-start gap-2.5 text-xs text-indigo-100">
-                  <Crown className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-sm text-white">Unlock with Pro Plan</p>
-                    <p className="text-indigo-200/80 mt-0.5">
-                      Get the Flipkart Listing Studio v{EXTENSION_RELEASE.version} Chrome Extension, your personal <strong>FLS-XXXX-XXXX-XXXX</strong> license key, and unlimited AI product listings.
-                    </p>
-                  </div>
-                </div>
+              <div className="space-y-3">
                 <Button
-                  type="button"
-                  onClick={() => {
-                    onClose?.();
-                    onUpgrade?.();
-                  }}
-                  className="w-full h-10 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2"
+                  asChild
+                  className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center justify-center gap-2"
                 >
-                  <Lock className="w-4 h-4" /> Upgrade — ₹100/mo or ₹1,000/yr
+                  <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                    <Download className="w-4 h-4" /> Download &amp; Try 1 Free Listing ({EXTENSION_RELEASE.sizeLabel})
+                  </a>
                 </Button>
+                <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-3">
+                  <div className="flex items-start gap-2.5 text-xs text-indigo-100">
+                    <Crown className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-sm text-white">Want Unlimited Listings?</p>
+                      <p className="text-indigo-200/80 mt-0.5">
+                        Upgrade to Pro to get your personal <strong>FLS-XXXX-XXXX-XXXX</strong> license key for unlimited auto-fills, bulk queues &amp; AI Writer.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      onClose?.();
+                      onUpgrade?.();
+                    }}
+                    className="w-full h-10 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-2"
+                  >
+                    <Lock className="w-4 h-4" /> Upgrade — ₹100/mo or ₹1,000/yr
+                  </Button>
+                </div>
               </div>
             )}
 

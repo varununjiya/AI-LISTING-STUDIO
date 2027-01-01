@@ -20,8 +20,8 @@ import {
   Puzzle,
   Terminal,
   Crown,
-  Lock,
   PlayCircle,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -185,11 +185,11 @@ function Hero() {
             size="lg"
             variant="outline"
             className="rounded-full h-14 px-7 text-base font-semibold border-border bg-background/60 backdrop-blur"
-            data-testid="hero-pricing-btn"
+            data-testid="hero-download-trial-btn"
           >
-            <a href="#pricing">
-              <Crown className="mr-2 h-4 w-4 text-accent" />
-              See Plans — from ₹100/mo
+            <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+              <Download className="mr-2 h-4 w-4 text-accent" />
+              Try 1 Free Listing (.zip)
             </a>
           </Button>
         </motion.div>
@@ -341,16 +341,15 @@ function ExtensionShowcase() {
 
             <div className="space-y-3">
               <p className="font-mono text-xs uppercase tracking-widest text-blue-400 flex items-center gap-2">
-                <Puzzle className="h-3.5 w-3.5" /> Included With Pro Plans · No API Keys Required
+                <Puzzle className="h-3.5 w-3.5" /> 1 Free Listing Trial · No Key Needed To Try
               </p>
               <h2 className="font-heading font-black text-3xl sm:text-5xl tracking-tight leading-[1.02]">
                 {EXTENSION_RELEASE.name}
                 <span className="text-blue-400"> v{EXTENSION_RELEASE.version}</span>
               </h2>
               <p className="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
-                Capture your real Flipkart Seller Hub listing form once, then replay multi-tab
-                fields, multi-select chips, unit dropdowns, and QC-safe AI descriptions right
-                inside Chrome — licensed cleanly with your Pro account.
+                Download the extension and try <strong>1 complete listing free</strong> right inside Chrome —
+                then unlock unlimited listings, bulk fill &amp; AI Writer with a Pro key (₹100/mo).
               </p>
             </div>
 
@@ -366,20 +365,32 @@ function ExtensionShowcase() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-3">
+            <div className="flex flex-wrap items-center gap-3 pt-3">
+              <Button
+                asChild
+                size="lg"
+                className="rounded-full h-14 px-8 bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-900/30"
+                data-testid="extension-section-download-btn"
+              >
+                <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                  <Download className="mr-2 h-5 w-5" />
+                  Download Free Trial ({EXTENSION_RELEASE.sizeLabel})
+                </a>
+              </Button>
               <Button
                 size="lg"
+                variant="outline"
                 onClick={handleUnlock}
-                className="rounded-full h-14 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-900/30"
+                className="rounded-full h-14 px-7 border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-200 font-semibold"
                 data-testid="extension-section-unlock-btn"
               >
-                <Lock className="mr-2 h-4 w-4" />
-                Unlock Extension — ₹100/mo
+                <Crown className="mr-2 h-4 w-4 text-amber-300" />
+                Get Pro Key — ₹100/mo
               </Button>
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>{EXTENSION_RELEASE.manifestVersion} · FLS License Key Included</span>
-              </div>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              <span>{EXTENSION_RELEASE.manifestVersion} · 1 Free Listing Trial Included · FLS Key Unlocks Unlimited</span>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
@@ -578,9 +589,9 @@ const PRICING_TIERS = [
     featured: false,
     badge: null,
     features: [
-      "1 AI listing generation",
+      "1 Free Listing Trial in Chrome Extension (no key needed)",
+      "1 AI listing generation on web",
       "Amazon, Flipkart & Meesho copy preview",
-      "Product workspace & manual edits",
       "Copy-ready listing bundle",
     ],
   },
