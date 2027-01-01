@@ -11,6 +11,7 @@ import {
   LineChart, Line, CartesianGrid,
 } from "recharts";
 import api from "@/lib/api";
+import { EXTENSION_RELEASE } from "@/lib/extensionRelease";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -168,19 +169,33 @@ export default function Dashboard() {
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {isPro && subData.license_key ? (
-              <Button size="sm" variant="outline" onClick={copyLicense} className="rounded-full text-xs font-mono border-emerald-500/30">
-                <KeyRound className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
-                {subData.license_key}
-                <Copy className="h-3 w-3 ml-1.5 opacity-70" />
-              </Button>
+              <>
+                <Button size="sm" variant="outline" onClick={copyLicense} className="rounded-full text-xs font-mono border-emerald-500/30">
+                  <KeyRound className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
+                  {subData.license_key}
+                  <Copy className="h-3 w-3 ml-1.5 opacity-70" />
+                </Button>
+                <Button asChild size="sm" className="rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4">
+                  <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                    <Download className="h-3.5 w-3.5 mr-1.5" /> Extension
+                  </a>
+                </Button>
+              </>
             ) : (
-              <Button
-                size="sm"
-                onClick={() => navigate("/settings#billing")}
-                className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5"
-              >
-                Unlock Pro — ₹100/mo
-              </Button>
+              <>
+                <Button asChild size="sm" className="rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4">
+                  <a href={EXTENSION_RELEASE.downloadUrl} download={EXTENSION_RELEASE.fileName}>
+                    <Download className="h-3.5 w-3.5 mr-1.5" /> Try 1 Free Listing (.zip)
+                  </a>
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/settings#billing")}
+                  className="rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5"
+                >
+                  Unlock Pro — ₹100/mo
+                </Button>
+              </>
             )}
           </div>
         </div>
